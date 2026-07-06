@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mortgage Payment Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        .card h2 {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.95em;
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+            min-height: 80px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-reset:hover {
+            background: #e0e0e0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95em;
+        }
+
+        thead {
+            background: #f8f9fa;
+            border-bottom: 2px solid #667eea;
+        }
+
+        th {
+            padding: 14px 10px;
+            text-align: right;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        th:first-child {
+            text-align: left;
+        }
+
+        td {
+            padding: 14px 10px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+
+        td:first-child {
+            text-align: left;
+            font-weight: 500;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .total-column {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state p {
+            font-size: 0.95em;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.85em;
+            }
+
+            th, td {
+                padding: 10px 6px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+
+        .info-box {
+            background: #f0f3ff;
+            border-left: 4px solid #667eea;
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Mortgage Payment Calculator</h1>
+            <p>Calculate monthly payments for different property prices</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Controls Panel -->
+            <div class="card">
+                <h2>Parameters</h2>
+
+                <div class="info-box">
+                    <strong>Tip:</strong> Adjust the values below and the table will update automatically.
+                </div>
+
+                <div class="form-group">
+                    <label for="downPaymentPct">Down Payment (%)</label>
+                    <input type="number" id="downPaymentPct" value="20" min="0" max="100" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="loanRate">Loan Rate (% annual)</label>
+                    <input type="number" id="loanRate" value="6.5" min="0" max="15" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label for="loanTerm">Loan Term (years)</label>
+                    <input type="number" id="loanTerm" value="30" min="5" max="40" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="hazardInsurance">Hazard Insurance ($ annual)</label>
+                    <input type="number" id="hazardInsurance" value="1200" min="0" step="50">
+                </div>
+
+                <div class="form-group">
+                    <label for="mortgageInsurance">Mortgage Insurance (% of loan)</label>
+                    <input type="number" id="mortgageInsurance" value="0.55" min="0" max="2" step="0.05">
+                </div>
+
+                <div class="form-group">
+                    <label for="realEstateTax">Property Tax (% of price annually)</label>
+                    <input type="number" id="realEstateTax" value="1.2" min="0" max="5" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label for="housePrices">House Prices (comma-separated)</label>
+                    <textarea id="housePrices" placeholder="300000,350000,400000,450000,500000,550000,600000">300000,350000,400000,450000,500000,550000,600000</textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-calculate" onclick="calculatePayments()">Calculate</button>
+                    <button class="btn-reset" onclick="resetForm()">Reset</button>
+                </div>
+            </div>
+
+            <!-- Results Table -->
+            <div class="card">
+                <h2>Results</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Price</th>
+                                <th>Down Payment</th>
+                                <th>Loan Amount</th>
+                                <th>Mortgage</th>
+                                <th>Hazard Ins.</th>
+                                <th>Mortgage Ins.</th>
+                                <th>Prop. Tax</th>
+                                <th class="total-column">Total/Month</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTable">
+                            <tr>
+                                <td colspan="8" class="empty-state">
+                                    <p>Click "Calculate" to see results</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Mortgage Payment Calculator • Open source • <a href="https://github.com" style="color: white; text-decoration: underline;">GitHub</a></p>
+        </div>
+    </div>
+
+    <script>
+        const formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+        const formatCurrency = (value) => {
+            return formatter.format(Math.round(value));
+        };
+
+        function calculatePayments() {
+            const downPaymentPct = parseFloat(document.getElementById('downPaymentPct').value) || 0;
+            const loanRate = parseFloat(document.getElementById('loanRate').value) || 0;
+            const loanTerm = parseFloat(document.getElementById('loanTerm').value) || 30;
+            const hazardInsurance = parseFloat(document.getElementById('hazardInsurance').value) || 0;
+            const mortgageInsurance = parseFloat(document.getElementById('mortgageInsurance').value) || 0;
+            const realEstateTax = parseFloat(document.getElementById('realEstateTax').value) || 0;
+            const pricesText = document.getElementById('housePrices').value;
+
+            const prices = pricesText
+                .split(',')
+                .map(p => parseFloat(p.trim()))
+                .filter(p => !isNaN(p) && p > 0)
+                .sort((a, b) => a - b);
+
+            if (prices.length === 0) {
+                document.getElementById('resultsTable').innerHTML =
+                    '<tr><td colspan="8" class="empty-state"><p>No valid prices entered</p></td></tr>';
+                return;
+            }
+
+            const rows = prices.map(price => {
+                const downPayment = price * (downPaymentPct / 100);
+                const loanAmount = price - downPayment;
+
+                // Monthly mortgage payment
+                const monthlyRate = (loanRate / 100) / 12;
+                const numPayments = loanTerm * 12;
+                let monthlyMortgage = 0;
+
+                if (monthlyRate > 0) {
+                    monthlyMortgage = loanAmount *
+                        (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) /
+                        (Math.pow(1 + monthlyRate, numPayments) - 1);
+                } else if (loanAmount > 0) {
+                    monthlyMortgage = loanAmount / numPayments;
+                }
+
+                const monthlyHazard = hazardInsurance / 12;
+                const monthlyMortgageInsurance = (loanAmount * (mortgageInsurance / 100)) / 12;
+                const monthlyPropertyTax = (price * (realEstateTax / 100)) / 12;
+                const totalMonthly = monthlyMortgage + monthlyHazard + monthlyMortgageInsurance + monthlyPropertyTax;
+
+                return {
+                    price,
+                    downPayment,
+                    loanAmount,
+                    monthlyMortgage,
+                    monthlyHazard,
+                    monthlyMortgageInsurance,
+                    monthlyPropertyTax,
+                    totalMonthly
+                };
+            });
+
+            const html = rows.map(r => `
+                <tr>
+                    <td>${formatCurrency(r.price)}</td>
+                    <td>${formatCurrency(r.downPayment)}</td>
+                    <td>${formatCurrency(r.loanAmount)}</td>
+                    <td>${formatCurrency(r.monthlyMortgage)}</td>
+                    <td>${formatCurrency(r.monthlyHazard)}</td>
+                    <td>${formatCurrency(r.monthlyMortgageInsurance)}</td>
+                    <td>${formatCurrency(r.monthlyPropertyTax)}</td>
+                    <td class="total-column">${formatCurrency(r.totalMonthly)}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('resultsTable').innerHTML = html;
+        }
+
+        function resetForm() {
+            document.getElementById('downPaymentPct').value = '20';
+            document.getElementById('loanRate').value = '6.5';
+            document.getElementById('loanTerm').value = '30';
+            document.getElementById('hazardInsurance').value = '1200';
+            document.getElementById('mortgageInsurance').value = '0.55';
+            document.getElementById('realEstateTax').value = '1.2';
+            document.getElementById('housePrices').value = '300000,350000,400000,450000,500000,550000,600000';
+            document.getElementById('resultsTable').innerHTML =
+                '<tr><td colspan="8" class="empty-state"><p>Click "Calculate" to see results</p></td></tr>';
+        }
+
+        // Auto-calculate on input change
+        ['downPaymentPct', 'loanRate', 'loanTerm', 'hazardInsurance', 'mortgageInsurance', 'realEstateTax'].forEach(id => {
+            document.getElementById(id).addEventListener('change', calculatePayments);
+        });
+    </script>
+</body>
+</html>
